@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>自由教练 · 莱斯特释放法</title>
+<style>
+:root {
+  --bg: #0f0f16;
+  --surface: #1c1c28;
+  --surface2: #28283a;
+  --border: #34344a;
+  --text: #e4e4ee;
+  --text2: #a0a0ba;
+  --gold: #d4b45a;
+  --gold-light: #e8cc78;
+  --accent: #7ea4d4;
+  --accent2: #56b0a0;
+  --danger: #d0737a;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+}
+
+.app-container {
+  width:100%;
+  max-width:420px;
+  height:100vh;
+  max-height:min(100vh, 747px);
+  aspect-ratio:9/16;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 0 60px rgba(212,180,90,0.08);
+}
+@media(min-aspect-ratio:9/16){.app-container{height:100vh;width:auto;}}
+@media(max-aspect-ratio:9/16){.app-container{width:100vw;height:auto;max-height:100vh;}}
+
+.header {padding:14px 16px 10px;text-align:center;border-bottom:1px solid var(--border);flex-shrink:0;}
+.header h1 {font-size:16px;color:var(--gold);font-weight:700;letter-spacing:0.5px;}
+.header span {font-size:10px;color:var(--text2);display:block;margin-top:1px;}
+
+.main-scroll {flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:14px 16px 80px;}
+.main-scroll::-webkit-scrollbar {width:3px;}
+.main-scroll::-webkit-scrollbar-thumb {background:var(--border);border-radius:2px;}
+
+.bottom-nav {position:absolute;bottom:0;left:0;right:0;display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;z-index:50;padding-bottom:env(safe-area-inset-bottom,0);}
+.nav-tab {flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border:none;background:none;color:var(--text2);cursor:pointer;font-size:10px;transition:color .2s;-webkit-tap-highlight-color:transparent;position:relative;}
+.nav-tab.active {color:var(--gold);}
+.nav-tab .tab-icon {font-size:18px;line-height:1;}
+.nav-tab .tab-badge {position:absolute;top:4px;margin-left:16px;background:var(--gold);color:var(--bg);font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;}
+
+.panel {display:none;animation:fadeIn .25s ease;}
+.panel.active {display:block;}
+@keyframes fadeIn {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+h2 {font-size:17px;color:var(--gold);margin-bottom:4px;font-weight:700;}
+h3 {font-size:14px;color:var(--text);margin-bottom:10px;font-weight:600;}
+.subtitle {color:var(--text2);font-size:12px;margin-bottom:18px;}
+
+.card {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;}
+.card-header {font-weight:600;font-size:13px;margin-bottom:8px;color:var(--text);}
+.card-accent {border-left:3px solid var(--accent);}
+.card-gold {border-left:3px solid var(--gold);}
+.card-green {border-left:3px solid var(--accent2);}
+.card-danger {border-left:3px solid var(--danger);}
+
+.quote-block {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.quote-text {font-size:13px;font-style:italic;color:var(--gold-light);margin-bottom:6px;line-height:1.7;}
+.quote-author {font-size:11px;color:var(--text2);}
+
+.workbench {background:var(--surface);border:2px solid var(--gold);border-radius:var(--radius);padding:18px 16px;}
+.workbench h3 {font-size:15px;color:var(--gold);margin-bottom:2px;}
+
+.mode-toggle {display:flex;background:var(--surface2);border-radius:20px;padding:3px;margin-bottom:16px;}
+.mode-btn {flex:1;padding:8px 12px;border:none;border-radius:18px;background:transparent;color:var(--text2);font-size:11px;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent;white-space:nowrap;}
+.mode-btn.active {background:var(--gold);color:var(--bg);font-weight:600;}
+
+.stage-indicator {display:flex;gap:4px;margin-bottom:16px;}
+.stage-dot {width:7px;height:7px;border-radius:50%;background:var(--border);transition:.3s;}
+.stage-dot.done {background:var(--accent2);}
+.stage-dot.current {background:var(--gold);box-shadow:0 0 6px var(--gold);}
+
+.emotion-input {width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-size:13px;font-family:inherit;resize:none;min-height:80px;margin-bottom:12px;transition:border .2s;-webkit-appearance:none;}
+.emotion-input:focus {outline:none;border-color:var(--gold);}
+.emotion-input::placeholder {color:var(--text2);}
+
+.wants-options {display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.want-btn {flex:1;min-width:80px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);cursor:pointer;font-size:12px;transition:.2s;text-align:center;-webkit-tap-highlight-color:transparent;}
+.want-btn:active {transform:scale(0.97);}
+.want-btn.selected {border-color:var(--gold);background:rgba(212,180,90,0.15);color:var(--gold);}
+
+.question-block {padding:12px 14px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:10px;border-left:3px solid var(--accent);}
+.question-block h4 {font-size:12px;color:var(--accent);margin-bottom:6px;}
+.question-block p {font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.5;}
+.answer-row {display:flex;gap:6px;}
+.answer-btn {padding:6px 16px;border-radius:16px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:12px;transition:.2s;-webkit-tap-highlight-color:transparent;}
+.answer-btn:active {transform:scale(0.96);}
+.answer-btn.selected-yes {color:var(--accent2);border-color:var(--accent2);background:rgba(86,176,160,0.12);}
+.answer-btn.selected-no {color:var(--danger);border-color:var(--danger);background:rgba(208,115,122,0.12);}
+
+.btn {padding:10px 20px;border-radius:20px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:.2s;-webkit-tap-highlight-color:transparent;}
+.btn:active {transform:scale(0.96);}
+.btn-primary {background:var(--gold);color:#1a1a10;}
+.btn-secondary {background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-accent {background:var(--accent);color:#fff;}
+.btn-danger {background:var(--danger);color:#fff;}
+.btn:disabled {opacity:0.35;cursor:not-allowed;}
+.btn-sm {padding:6px 14px;font-size:11px;}
+.btn-group {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+
+.result-box {margin-top:12px;padding:14px 16px;background:var(--surface2);border-radius:var(--radius-sm);border-left:3px solid var(--accent2);font-size:12px;display:none;line-height:1.6;}
+.result-box.show {display:block;}
+
+.steps {display:flex;flex-direction:column;gap:8px;}
+.step-item {padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:.2s;}
+.step-item:active {border-color:var(--gold);}
+.step-item.completed {border-color:var(--accent2);opacity:0.7;}
+.step-header {display:flex;align-items:center;gap:10px;}
+.step-num {width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;color:var(--text2);}
+.step-item.completed .step-num {background:var(--accent2);color:#fff;}
+.step-header h4 {font-size:13px;margin:0;color:var(--text);}
+.step-header p {font-size:11px;color:var(--text2);margin:2px 0 0;}
+.step-detail {display:none;margin-top:10px;}
+.step-detail.open {display:block;}
+
+.tip {font-size:11px;color:var(--text2);background:var(--surface2);padding:10px 12px;border-radius:var(--radius-sm);line-height:1.6;}
+
+.stats-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.stat-card {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 8px;text-align:center;}
+.stat-value {font-size:24px;font-weight:700;color:var(--gold);}
+.stat-label {font-size:10px;color:var(--text2);margin-top:2px;}
+
+.journal-entry {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;font-size:12px;}
+.journal-entry .meta {color:var(--text2);font-size:10px;margin-bottom:4px;}
+.emotion-tag {display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;margin-right:4px;}
+.tag-control {background:rgba(126,164,212,0.2);color:var(--accent);}
+.tag-approval {background:rgba(212,180,90,0.2);color:var(--gold);}
+.tag-safety {background:rgba(208,115,122,0.2);color:var(--danger);}
+
+.progress-bar {height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px;}
+.progress-fill {height:100%;background:linear-gradient(90deg,var(--accent2),var(--gold));transition:width .5s ease;border-radius:2px;}
+
+.empty-state {text-align:center;padding:30px 16px;color:var(--text2);font-size:12px;}
+.empty-state .icon {font-size:36px;margin-bottom:10px;opacity:0.5;display:block;}
+
+.number-big {font-size:36px;font-weight:300;color:var(--gold);display:block;line-height:1;margin-bottom:2px;}
+
+.dist-row {display:flex;gap:12px;margin-top:8px;}
+.dist-col {flex:1;}
+.dist-label {font-size:10px;color:var(--text2);margin-bottom:2px;}
+.dist-val {font-size:20px;font-weight:700;color:var(--text);}
+
+.kb-table {width:100%;border-collapse:collapse;font-size:11px;}
+.kb-table td {padding:8px 6px;border-bottom:1px solid var(--border);color:var(--text);}
+.kb-table td:first-child {color:var(--text2);width:60px;}
+
+.toast {position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--accent2);color:#fff;padding:8px 20px;border-radius:20px;font-size:12px;z-index:200;opacity:0;transition:all .3s ease;pointer-events:none;white-space:nowrap;}
+.toast.show {opacity:1;transform:translateX(-50%) translateY(0);}
+
+.del-btn {background:none;border:none;color:var(--danger);font-size:11px;cursor:pointer;padding:2px 4px;float:right;opacity:0.6;}
+.del-btn:hover {opacity:1;}
+
+.compare-box {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:16px;}
+.compare-box table {width:100%;border-collapse:collapse;font-size:11px;}
+.compare-box td {padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text);}
+.compare-box td:first-child {color:var(--accent);width:72px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <h1>自由教练</h1>
+    <span>莱斯特·利文森 · 释放法</span>
+  </div>
+
+  <div class="main-scroll" id="main-scroll">
+
+    <section class="panel active" id="panel-welcome">
+      <h2>欢迎，求道者</h2>
+      <p class="subtitle">这不是一门"学"的学问——这是一条"放"的道路</p>
+      <div class="quote-block">
+        <div class="quote-text">"你的幸福等于你爱的能力。你所有的痛苦等于你被爱的需要。"</div>
+        <div class="quote-author">—— 莱斯特·利文森</div>
+      </div>
+      <div class="card card-gold">
+        <div class="card-header">莱斯特的故事</div>
+        <p style="font-size:12px;line-height:1.7;color:var(--text);">
+          1952年，42岁的莱斯特被医生告知只能活几个月。在绝境中，他发现了一个惊人的真相：<strong>所有痛苦都来自自己的感受和想法——而我们完全可以放下它们</strong>。三个月内，他释放了每一个负面感受、每一个限制。身体完全康复。之后他又活了42年，始终处于深度的平静与喜悦中。
+        </p>
+      </div>
+      <div class="card card-accent">
+        <div class="card-header">两种练习方式</div>
+        <div class="compare-box" style="background:transparent;border:none;padding:0;">
+          <table>
+            <tr><td>当下觉察</td><td>不预设目标，感受此刻升起的任何情绪并释放。更根本，莱斯特本人走的路。</td></tr>
+            <tr><td>目标释放</td><td>围绕一个具体议题（如金钱焦虑、关系困扰），定向释放与之相关的所有欲望。反馈明确，适合建立信心。</td></tr>
+            <tr><td style="color:var(--gold);">莱斯特的建议</td><td>两者都用。日常随时觉察释放；遇到具体困扰时围绕目标深挖。最终殊途同归——放下一切想要。</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="switchTab('workbench')">开始释放</button>
+        <button class="btn btn-secondary" onclick="switchTab('sixsteps')">黄金六步</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-workbench">
+      <h2>释放练习</h2>
+      <p class="subtitle">跟着引导走——不要分析，只去感受和放下</p>
+      <div class="workbench" id="workbench-root">
+        <div class="mode-toggle">
+          <button class="mode-btn active" data-mode="present" onclick="switchMode('present')">当下觉察</button>
+          <button class="mode-btn" data-mode="goal" onclick="switchMode('goal')">目标释放</button>
+        </div>
+        <h3 id="stage-title">第一步：觉察感受</h3>
+        <div class="stage-indicator" id="stage-dots">
+          <span class="stage-dot done" data-s="0"></span>
+          <span class="stage-dot current" data-s="1"></span>
+          <span class="stage-dot" data-s="2"></span>
+          <span class="stage-dot" data-s="3"></span>
+          <span class="stage-dot" data-s="4"></span>
+        </div>
+
+        <div id="stage-p-1" class="release-stage">
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">闭上眼睛，感受当下。此刻你身体里有什么感受？不要分析"为什么"——只感受"是什么"。</p>
+          <textarea class="emotion-input" id="emotion-input-p" placeholder="例如：胸口闷、肩膀紧绷、一股烦躁、莫名的悲伤……"></textarea>
+          <button class="btn btn-primary btn-sm" onclick="nextStage(2)">感受到了，继续</button>
+        </div>
+
+        <div id="stage-g-1" class="release-stage" style="display:none;">
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">设定一个你想释放的议题。可以是具体的事（工作汇报焦虑），也可以是笼统的方向（对金钱的不安）。</p>
+          <textarea class="emotion-input" id="goal-input" placeholder="例如：我对下周的述职报告感到焦虑、我和母亲的关系让我很累、我总担心钱不够用……"></textarea>
+          <button class="btn btn-primary btn-sm" onclick="nextStageGoal(2)">设定目标，继续</button>
+        </div>
+
+        <div id="stage-p-2" class="release-stage" style="display:none;">
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">这个感受背后是哪个基本欲望？所有负面情绪只来自三个源头：</p>
+          <div class="wants-options">
+            <button class="want-btn" data-want="control" onclick="selectWant(this,'control')">想要控制</button>
+            <button class="want-btn" data-want="approval" onclick="selectWant(this,'approval')">想要被认可</button>
+            <button class="want-btn" data-want="safety" onclick="selectWant(this,'safety')">想要安全</button>
+          </div>
+          <div id="wants-deep" style="display:none;font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.6;"></div>
+          <button class="btn btn-primary btn-sm" id="btn-trace" onclick="nextStage(3)" disabled>确认，继续释放</button>
+        </div>
+
+        <div id="stage-g-2" class="release-stage" style="display:none;">
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">围绕这个目标，浮现了什么感受？不要绕开——直接感受。</p>
+          <textarea class="emotion-input" id="goal-emotion" placeholder="例如：胸口发紧、害怕被否定的感觉、一股想逃跑的冲动……"></textarea>
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">这个感受背后是哪个欲望？</p>
+          <div class="wants-options" id="goal-wants-options">
+            <button class="want-btn" data-want="control" onclick="selectWantGoal(this,'control')">想要控制</button>
+            <button class="want-btn" data-want="approval" onclick="selectWantGoal(this,'approval')">想要被认可</button>
+            <button class="want-btn" data-want="safety" onclick="selectWantGoal(this,'safety')">想要安全</button>
+          </div>
+          <div id="goal-wants-deep" style="display:none;font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.6;"></div>
+          <button class="btn btn-primary btn-sm" id="btn-trace-goal" onclick="nextStageGoal(3)" disabled>确认，继续释放</button>
+        </div>
+
+        <div id="stage-3" class="release-stage" style="display:none;">
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">依次问自己三个问题：</p>
+          <div class="question-block">
+            <h4>我能放下它吗？</h4>
+            <p>这不是"我会不会放"，是"我能不能"。答案永远是能。</p>
+            <div class="answer-row">
+              <button class="answer-btn" onclick="answerQ(this,1)">能</button>
+              <button class="answer-btn" onclick="answerQ(this,1)">不能</button>
+            </div>
+          </div>
+          <div class="question-block" id="q2-block" style="opacity:0.35;">
+            <h4>我愿意放下吗？</h4>
+            <p>诚实回答。如果"不愿意"——先放下"不愿意放下"本身。</p>
+            <div class="answer-row">
+              <button class="answer-btn" disabled onclick="answerQ(this,2)">愿意</button>
+              <button class="answer-btn" disabled onclick="answerQ(this,2)">不愿意</button>
+            </div>
+          </div>
+          <div class="question-block" id="q3-block" style="opacity:0.35;">
+            <h4>什么时候放下？</h4>
+            <p>如果我能且愿意，什么时候放？</p>
+            <div class="answer-row">
+              <button class="answer-btn" disabled onclick="answerQ(this,3)">现在</button>
+              <button class="answer-btn" disabled onclick="answerQ(this,3)">以后</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stage-4" class="release-stage" style="display:none;">
+          <p style="color:var(--text2);font-size:12px;margin-bottom:10px;">现在，放下它。</p>
+          <p style="font-size:13px;line-height:1.7;margin-bottom:12px;color:var(--text);">不需要"做"任何事——放下就像松开手里握紧的拳头。感受那股能量从身体里流走。<br><strong>停在这里几秒钟，真正去感受放下。</strong></p>
+          <button class="btn btn-primary btn-sm" onclick="nextStage(5)">我放下了</button>
+          <button class="btn btn-accent btn-sm" style="margin-left:8px;" onclick="nextStageGoal(5)">我放下了</button>
+        </div>
+
+        <div id="stage-5" class="release-stage" style="display:none;">
+          <p style="color:var(--accent2);font-size:13px;margin-bottom:10px;">很好。还有残留吗？</p>
+          <textarea class="emotion-input" id="check-input" placeholder="此刻的感受……比起释放前有什么变化？" style="min-height:60px;"></textarea>
+          <div class="btn-group">
+            <button class="btn btn-accent btn-sm" onclick="releaseMore()">还有一点，继续放</button>
+            <button class="btn btn-primary btn-sm" onclick="completeRelease()">释放完成</button>
+          </div>
+        </div>
+
+        <div class="result-box" id="result-box"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-sixsteps">
+      <h2>黄金六步</h2>
+      <p class="subtitle">莱斯特留下的核心框架，六十年未改一字</p>
+      <div class="steps" id="steps-container"></div>
+    </section>
+
+    <section class="panel" id="panel-journal">
+      <h2>释放日志</h2>
+      <p class="subtitle">每一次放下，都是回家的路</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="j-total">0</div><div class="stat-label">总次数</div></div>
+        <div class="stat-card"><div class="stat-value" id="j-today">0</div><div class="stat-label">今日</div></div>
+        <div class="stat-card"><div class="stat-value" id="j-streak">0</div><div class="stat-label">连续天</div></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="clearJournal()" style="margin-bottom:14px;">清空全部日志</button>
+      <div id="journal-entries"><div class="empty-state"><span class="icon">📝</span>还没有释放记录。去练习吧。</div></div>
+    </section>
+
+    <section class="panel" id="panel-progress">
+      <h2>我的进展</h2>
+      <p class="subtitle">数据不会说谎</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="p-total">0</div><div class="stat-label">总次数</div></div>
+        <div class="stat-card"><div class="stat-value" id="p-today">0</div><div class="stat-label">今日</div></div>
+        <div class="stat-card"><div class="stat-value" id="p-streak">0</div><div class="stat-label">连续天</div></div>
+        <div class="stat-card"><div class="stat-va
